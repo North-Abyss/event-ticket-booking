@@ -4,8 +4,10 @@
 
 An event discovery and ticket-booking SPA built for the Incubyte TDD Kata.
 
-> **Status:** v0 — repository initialized, specification approved. Backend and frontend are being
-> delivered in strict Red → Green → Refactor slices. This README is updated as slices land.
+> **Status:** Slice 1 complete — the FastAPI app, file-backed SQLite schema, health check,
+> transaction helper, and startup admin seed are covered by tests. Auth, events, bookings, and the
+> React SPA are being delivered in strict Red → Green → Refactor slices. This README is updated as
+> slices land.
 
 ---
 
@@ -77,7 +79,7 @@ event-ticket-booking/
 
 ## Setup
 
-Backend setup and commands will be finalized with Slice 1:
+### Backend
 
 ```bash
 cd backend
@@ -87,6 +89,25 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
+The SQLite file is created automatically at `backend/data/app.db` on startup. Override it with
+`DATABASE_PATH` if needed. The default admin documented above is seeded during startup.
+
+Useful environment variables:
+
+| Variable | Default |
+|---|---|
+| `DATABASE_PATH` | `backend/data/app.db` |
+| `JWT_SECRET` | Local development fallback |
+| `JWT_EXPIRE_MINUTES` | `60` |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` |
+| `ADMIN_EMAIL` | `admin@eventide.test` |
+| `ADMIN_PASSWORD` | `AdminPass123!` |
+| `ADMIN_NAME` | `Eventide Admin` |
+
+API documentation is available at `http://localhost:8000/docs`.
+
+### Frontend
+
 Frontend setup will be finalized after the backend slices:
 
 ```bash
@@ -95,8 +116,6 @@ npm install
 npm run dev
 ```
 
-API documentation will be available at `http://localhost:8000/docs` once the backend is running.
-
 ---
 
 ## Testing
@@ -104,6 +123,7 @@ API documentation will be available at `http://localhost:8000/docs` once the bac
 ```bash
 # Backend
 cd backend
+source .venv/bin/activate
 pytest
 
 # Frontend
@@ -111,7 +131,13 @@ cd frontend
 npm test -- --run
 ```
 
-A test report will be added here after the backend and frontend suites are green.
+### Test report
+
+| Slice | Suite | Result |
+|---|---|---|
+| Slice 1 — setup, DB, health, admin seed | `pytest` — 11 tests | **11 passed** |
+
+The complete backend and frontend test report will be added here when all slices are green.
 
 ---
 
