@@ -189,6 +189,7 @@ npm test -- --run
 | Slice 5 — my bookings + cancellation | `pytest` — 114 tests total | **114 passed** |
 | Health alias hardening | `pytest` — `/health` regression | **1 passed** |
 | Slice 6 — React/Vite/Tailwind SPA | `vitest` — 42 tests | **42 passed** |
+| Focus visibility hardening | `vitest` — global focus outline | **1 passed** |
 
 Final verification on the finished tree:
 
@@ -230,14 +231,17 @@ TOTAL                        698     25    96%
 The 115th backend test is `test_health_alias_returns_ok`; it covers the top-level `/health` probe
 path in addition to the original `/api/health` contract.
 
-**Frontend — 42 passed**
+**Frontend — 43 passed**
 
 ```text
- Test Files  10 passed (10)
-      Tests  42 passed (42)
-   Start at  09:43:25
-   Duration  22.76s (transform 1.57s, setup 18.16s, collect 8.32s, tests 10.13s, environment 74.04s, prepare 12.78s)
+ Test Files  11 passed (11)
+      Tests  43 passed (43)
+   Start at  21:14:42
+   Duration  18.94s (transform 1.32s, setup 16.98s, collect 8.22s, tests 7.92s, environment 61.98s, prepare 11.40s)
 ```
+
+The 43rd frontend test, `src/index.test.js`, guards the global outline-based focus indicator.
+Primary buttons previously lost their focus ring because their `shadow-glow` box shadow replaced it.
 
 **Production build**
 

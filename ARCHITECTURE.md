@@ -172,6 +172,7 @@ Each slice followed a RED → GREEN → REFACTOR loop, with commits made through
 | 4 | Failing booking/add-seats/concurrency tests | Atomic booking, conditional update, add-seats | 101 passed |
 | 5 | Failing my-bookings/cancellation tests | Owner-only list and exactly-once cancellation | 114 passed |
 | 6 | Failing frontend auth/booking/admin tests | React SPA, API client, route guards, responsive UI | 42 passed |
+| Hardening | Failing global focus-style test | Outline-based focus indicator | 43 passed |
 | Hardening | Failing top-level `/health` probe test | `GET /health` alias, excluded from OpenAPI | 115 passed |
 
 The `test:` commit was intentionally allowed to fail (`--red`); every other commit ran the full
@@ -190,7 +191,9 @@ suite first and aborted on failure.
 ### Phase 3 — verification
 
 - Backend: **115 passed, 96% statement coverage** (`pytest --cov=app --cov-report=term-missing`).
-- Frontend: **42 passed** across 10 Vitest files.
+- Frontend: **43 passed** across 11 Vitest files.
+- Fixed keyboard focus visibility on primary buttons by switching the global focus ring to an
+  outline, which component box shadows cannot override.
 - Production build: `vite build` succeeds.
 - Responsive UI checked at 412 px, 820 px, and 1920 px; screenshots are in
   [`docs/screenshots/`](./docs/screenshots/).

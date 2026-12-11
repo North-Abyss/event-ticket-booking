@@ -170,7 +170,7 @@ allow-list entry.
 
 - Backend: pytest + httpx `TestClient`, a temporary file-backed SQLite database per test, and
   focused concurrency tests. Final result: **115 passed, 96% statement coverage**.
-- Frontend: Vitest + React Testing Library. Final result: **42 passed**.
+- Frontend: Vitest + React Testing Library. Final result: **43 passed**.
 - Production build: `npm run build` passes.
 - Process: strict RED test commit → GREEN feature commit → refactor commit, with the test-gated
   `scripts/ai-commit.sh` helper.
