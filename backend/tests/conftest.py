@@ -39,7 +39,7 @@ def admin_headers(client, settings: Settings) -> dict[str, str]:
 
 
 @pytest.fixture
-def user_headers(client) -> dict[str, str]:
+def attendee(client) -> dict:
     response = client.post(
         "/api/auth/register",
         json={
@@ -49,7 +49,36 @@ def user_headers(client) -> dict[str, str]:
         },
     )
     assert response.status_code == 201, response.text
-    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+    body = response.json()
+    return {
+        "user": body["user"],
+        "token": body["access_token"],
+        "headers": {"Authorization": f"Bearer {body['access_token']}"},
+    }
+
+
+@pytest.fixture
+def second_attendee(client) -> dict:
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "email": "second@example.com",
+            "password": "S3curePass!",
+            "full_name": "Second Attendee",
+        },
+    )
+    assert response.status_code == 201, response.text
+    body = response.json()
+    return {
+        "user": body["user"],
+        "token": body["access_token"],
+        "headers": {"Authorization": f"Bearer {body['access_token']}"},
+    }
+
+
+@pytest.fixture
+def user_headers(attendee) -> dict[str, str]:
+    return attendee["headers"]
 
 
 @pytest.fixture
