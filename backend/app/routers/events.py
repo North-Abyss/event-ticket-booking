@@ -7,9 +7,25 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from ..auth import get_current_user, require_admin
-from ..schemas import EventCreate, EventOut, EventSearchParams, EventUpdate, UserOut
+from ..schemas import (
+    AddSeatsRequest,
+    BookRequest,
+    BookingOut,
+    EventCreate,
+    EventOut,
+    EventSearchParams,
+    EventUpdate,
+    UserOut,
+)
+from ..services import bookings as booking_service
 from ..services import events as event_service
 from ..services import search as search_service
+from ..services.bookings import (
+    BookingServiceError,
+    EventAlreadyStartedError,
+    EventSoldOutError,
+    InsufficientSeatsError,
+)
 from ..services.events import (
     DuplicateEventCodeError,
     EventHasBookingsError,
@@ -25,6 +41,16 @@ def _raise_event_service_error(exc: Exception) -> None:
     if isinstance(exc, DuplicateEventCodeError):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     if isinstance(exc, EventHasBookingsError):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    raise exc
+
+
+def _raise_booking_service_error(exc: BookingServiceError) -> None:
+    if isinstance(exc, EventNotFoundError):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    if isinstance(
+        exc, (EventAlreadyStartedError, EventSoldOutError, InsufficientSeatsError)
+    ):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     raise exc
 
@@ -96,3 +122,42 @@ def delete_event(
         event_service.delete_event(request.app.state.db_path, event_id)
     except (EventNotFoundError, DuplicateEventCodeError, EventHasBookingsError) as exc:
         _raise_event_service_error(exc)
+
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def book_event(
+    event_id: int,
+    payload: BookRequest,
+    request: Request,
+    current_user: UserOut = Depends(get_current_user),
+) -> BookingOut:
+    """Book a whole number of seats for the authenticated attendee."""
+    try:
+        return booking_service.book_event(
+            request.app.state.db_path,
+            user_id=current_user.id,
+            event_id=event_id,
+            tickets=payload.tickets,
+        )
+    except (EventNotFoundError, BookingServiceError) as exc:
+        _raise_booking_service_error(exc)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventOut)
+def add_seats(
+    event_id: int,
+    payload: AddSeatsRequest,
+    request: Request,
+    _admin: UserOut = Depends(require_admin),
+) -> EventOut:
+    """Increase remaining inventory for an event (admin only)."""
+    try:
+        return booking_service.add_seats(
+            request.app.state.db_path, event_id=event_id, seats=payload.seats
+        )
+    except EventNotFoundError as exc:
+        _raise_booking_service_error(exc)

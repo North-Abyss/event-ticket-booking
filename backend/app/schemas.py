@@ -56,6 +56,7 @@ PriceDecimal = Annotated[
     Decimal, Field(ge=0), AfterValidator(_validate_price)
 ]
 WholeSeats = Annotated[int, Field(strict=True, ge=0)]
+PositiveSeats = Annotated[int, Field(strict=True, ge=1)]
 
 
 class _CredentialsRequest(BaseModel):
@@ -181,3 +182,28 @@ class EventSearchParams(BaseModel):
     @property
     def wants_past(self) -> bool:
         return self.include_past or not self.upcoming
+
+
+class BookRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tickets: PositiveSeats
+
+
+class AddSeatsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: PositiveSeats
+
+
+class BookingOut(BaseModel):
+    id: int
+    user_id: int
+    event_id: int
+    tickets: int
+    unit_price: float
+    total_price: float
+    status: Literal["confirmed", "cancelled"]
+    booked_at: str
+    cancelled_at: str | None
+    event: EventOut
