@@ -174,7 +174,28 @@ production build (`npm run build`) also passes. Run `./run.sh --test` to execute
 
 ## Screenshots
 
-Final screenshots will be stored in [`docs/screenshots/`](./docs/screenshots/) and embedded here.
+Captured from the running app with seeded demo data. The SPA was verified at 375 px (phone),
+768 px (tablet), and 1280 px (desktop).
+
+### Attendee experience
+
+| Login | Events dashboard |
+|---|---|
+| ![Login screen](./docs/screenshots/01-login.png) | ![Events dashboard](./docs/screenshots/02-events-dashboard.png) |
+
+| Booking modal (mobile) | My bookings |
+|---|---|
+| ![Booking modal on a phone](./docs/screenshots/03-booking-modal-mobile.png) | ![My bookings and cancellation](./docs/screenshots/06-my-bookings.png) |
+
+| Events (phone) | Events (tablet) |
+|---|---|
+| ![Events on a phone](./docs/screenshots/04-events-mobile.png) | ![Events on a tablet](./docs/screenshots/08-events-tablet.png) |
+
+### Admin workspace
+
+| Event management | Route guard for attendees |
+|---|---|
+| ![Admin event management](./docs/screenshots/05-admin-panel.png) | ![Admin access denied for regular users](./docs/screenshots/07-admin-forbidden.png) |
 
 ---
 
