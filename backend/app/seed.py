@@ -6,9 +6,9 @@ Runs automatically on application startup and can also be invoked manually with
 
 from __future__ import annotations
 
-from .auth import hash_password
 from .config import Settings
 from .database import init_db, transaction
+from .security import hash_password
 from .utils import utc_now_iso
 
 
