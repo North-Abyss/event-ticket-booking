@@ -46,9 +46,9 @@ Locale:      en_US.UTF-8
 | Node.js | 22.18.0 | Frontend toolchain |
 | npm | 10.9.3 | Dependency management |
 | React | 18.3.1 | SPA UI |
-| React Router | 6.30.1 | Client-side routing |
-| Vite | 5.4.21 | Dev server, proxy, production build |
-| Vitest | 2.1.9 | Frontend test runner |
+| React Router | 7.18.7 | Client-side routing |
+| Vite | 7.3.8 | Dev server, proxy, production build |
+| Vitest | 4.1.12 | Frontend test runner |
 | Testing Library | 16.3.0 / 14.6.1 | Component and user-event tests |
 | Tailwind CSS | 3.4.19 | Styling |
 | Lucide React | 0.468.0 | Icons |

@@ -34521,7 +34521,7 @@ ksy@Yuvanesh-ThinkPad-T580:[PROJECT_ROOT]$ fastfetch
                                                Memory: 10.09 GiB / 14.84 GiB (68%)
                                                Swap: 184.00 KiB / 4.00 GiB (0%)
                                                Disk (/): 138.35 GiB / 163.95 GiB (84%) - ext4
-                                               Disk (/mnt/sda3): 88.32 GiB / 149.91 GiB (59%) - k
+                                               Disk ([REDACTED_MOUNT]): 88.32 GiB / 149.91 GiB (59%) - k
                                                Disk ([WORKSPACE]): 140.97 GiB / 158.39 GiB (89%) -k
                                                Local IP (wlp4s0): 
                                                Battery (01AV425): 99% [Charging, AC Connected]
@@ -34645,7 +34645,7 @@ GPU: Intel UHD Graphics 620 @ 1.15 GHz [Integrated]
 Memory: 9.84 GiB / 14.84 GiB (66%)
 Swap: 184.00 KiB / 4.00 GiB (0%)
 Disk (/): 138.35 GiB / 163.95 GiB (84%) - ext4
-Disk (/mnt/sda3): 88.32 GiB / 149.91 GiB (59%) - fuseblk
+Disk ([REDACTED_MOUNT]): 88.32 GiB / 149.91 GiB (59%) - fuseblk
 Disk ([WORKSPACE]): 140.97 GiB / 158.39 GiB (89%) - fuseblk
 Battery (01AV425): 99% [Charging, AC Connected]
 Locale: en_US.UTF-8
@@ -41984,8 +41984,8 @@ Let's do that.
 LISTEN 0      511        127.0.0.1:5173       0.0.0.0:*    users:(("node",pid=58429,fd=25))                             
 LISTEN 0      2048       127.0.0.1:8000       0.0.0.0:*    users:(("python3",pid=60452,fd=3),("uvicorn",pid=58416,fd=3))
 === procs ===
-    518       1    03:11:56 /sbin/mount.ntfs /dev/sda3 /mnt/sda3 -o rw,nosuid,nodev
-    521       1    03:11:56 /sbin/mount.ntfs /dev/sda5 [WORKSPACE] -o rw,uid=1000,gid=1000,exec,fmask=0000,dmask=0000,nosuid,nodev
+    518       1    03:11:56 /sbin/mount.ntfs [REDACTED_DEVICE] [REDACTED_MOUNT] -o rw,nosuid,nodev
+    521       1    03:11:56 /sbin/mount.ntfs [REDACTED_DEVICE] [WORKSPACE] -o rw,uid=1000,gid=1000,exec,fmask=0000,dmask=0000,nosuid,nodev
    1852       1    03:11:53 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
    3745    3727    03:10:09 fusermount3 -o rw,nosuid,nodev,fsname=portal,auto_unmount,subtype=portal -- /run/user/1000/doc
    7332    7273    03:07:59 /proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --render-node-override=/dev/dri/renderD128 --crashpad-handler-pid=7305 --enable-crash-reporter=afa0343c-ecd8-42bb-8c29-e47ba8e98a52,no_channel --user-data-dir=[HOME]/.config/Antigravity IDE --standard-schemes=vscode-webview,vscode-file --enable-sandbox --secure-schemes=vscode-webview,vscode-file --cors-schemes=vscode-webview,vscode-file --fetch-schemes=vscode-webview,vscode-file --service-worker-schemes=vscode-webview --code-cache-schemes=vscode-webview,vscode-file --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,13326272059615366483,12728240147789956171,262144 --enable-features=DocumentPolicyIncludeJSCallStacksInCrashReports,EarlyEstablishGpuChannel,EstablishGpuChannelAsync,PdfUseShowSaveFilePicker --disable-features=CalculateNativeWinOcclusion,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --trace-process-track-uuid=3190708989122997041

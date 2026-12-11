@@ -249,19 +249,19 @@ Primary buttons previously lost their focus ring because their `shadow-glow` box
 > eventide-frontend@0.1.0 build
 > vite build
 
-vite v5.4.21 building for production...
+vite v7.3.8 building client environment for production...
 transforming...
-✓ 1600 modules transformed.
+✓ 1605 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                   0.60 kB │ gzip:  0.37 kB
-dist/assets/index-_E61SxmK.css   24.22 kB │ gzip:  5.16 kB
-dist/assets/index-CwROksy5.js   220.16 kB │ gzip: 66.80 kB
-✓ built in 7.58s
+dist/index.html                   0.61 kB │ gzip:  0.37 kB
+dist/assets/index-BQGxgW84.css   23.77 kB │ gzip:  5.14 kB
+dist/assets/index-BU0GpfFO.js   230.91 kB │ gzip: 72.71 kB
+✓ built in 12.21s
 ```
 
-The Vitest run also prints React Router future-flag and `act(...)` warnings; they are warnings, not
-failures. `./run.sh --test` runs both suites and exits non-zero on any failure.
+`./run.sh --test` runs both suites and exits non-zero on any failure. The current backend run emits
+one Starlette deprecation warning about its `httpx` test client; the frontend suite is warning-free.
 
 ---
 
@@ -352,8 +352,9 @@ Captured from the running app with seeded demo data. The SPA was checked at 412 
   reminder that a plausible-looking identifier can have a real-world side effect.
 - **Scope control:** AI sometimes proposed broad refactors or extra abstractions. I kept the changes
   small and test-driven rather than accepting every suggestion.
-- **Warnings, not silence:** the test runs still print React Router future-flag and `act(...)`
-  warnings. I left them visible and documented them instead of hiding them.
+- **Warnings, not silence:** the frontend dependency refresh removed the previous React Router and
+  `act(...)` test warnings. The current backend suite still reports a Starlette `httpx` deprecation
+  warning, which I leave visible rather than hiding.
 - **Unreadable images:** the pasted screenshots could not be read by the model. I used the PDF text
   and the running app instead of inventing requirements from the images.
 - **Verification:** several early test failures were caused by response-shape or transaction-order
