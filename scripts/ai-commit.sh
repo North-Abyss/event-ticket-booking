@@ -79,7 +79,10 @@ trap 'rm -f "$message_file"' EXIT
     if [[ -n "$body" ]]; then
         printf '\n%s\n' "$body"
     fi
-    printf '\n\nCo-authored-by: OpenCode <AI@users.noreply.github.com>\n'
+    # Do not use AI@users.noreply.github.com: GitHub resolves it to the
+    # unrelated user "ai" (Andrey Sitnik) and falsely credits him. A non-GitHub
+    # address keeps the disclosure as plain text without linking a real person.
+    printf '\n\nCo-authored-by: OpenCode <noreply@opencode.ai>\n'
 } >"$message_file"
 
 git commit --cleanup=verbatim -F "$message_file"

@@ -971,8 +971,12 @@ type: short description
 Optional body describing the change.
 
 
-Co-authored-by: OpenCode <AI@users.noreply.github.com>
+Co-authored-by: OpenCode <noreply@opencode.ai>
 ```
+
+Use a non-GitHub address for the co-author trailer. GitHub's `users.noreply.github.com`
+addresses are resolved to real accounts; `AI@users.noreply.github.com`, for example,
+links to the unrelated GitHub user `ai` (Andrey Sitnik) and falsely credits him.
 
 - `prompts/` contains raw, unedited chat exports (or complete copies when export is unavailable),
   one per AI session. Credentials, personal info, and local absolute paths may be redacted; content
