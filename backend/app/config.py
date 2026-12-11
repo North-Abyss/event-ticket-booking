@@ -29,7 +29,7 @@ class Settings:
         default_factory=lambda: _env_path("DATABASE_PATH", BASE_DIR / "data" / "app.db")
     )
     jwt_secret: str = field(
-        default_factory=lambda: os.getenv("JWT_SECRET", "eventide-local-dev-secret")
+        default_factory=lambda: os.getenv("JWT_SECRET", "eventide-local-dev-secret-change-me")
     )
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = field(
@@ -41,7 +41,7 @@ class Settings:
         )
     )
     admin_email: str = field(
-        default_factory=lambda: os.getenv("ADMIN_EMAIL", "admin@eventide.test")
+        default_factory=lambda: os.getenv("ADMIN_EMAIL", "admin@eventide.dev")
     )
     admin_password: str = field(
         default_factory=lambda: os.getenv("ADMIN_PASSWORD", "AdminPass123!")

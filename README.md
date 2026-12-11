@@ -4,10 +4,10 @@
 
 An event discovery and ticket-booking SPA built for the Incubyte TDD Kata.
 
-> **Status:** Slice 1 complete — the FastAPI app, file-backed SQLite schema, health check,
-> transaction helper, and startup admin seed are covered by tests. Auth, events, bookings, and the
-> React SPA are being delivered in strict Red → Green → Refactor slices. This README is updated as
-> slices land.
+> **Status:** Slice 2 complete — FastAPI app, file-backed SQLite schema, health check, startup
+> admin seed, registration, login, JWT auth, and user/admin guards are covered by tests. Events,
+> bookings, and the React SPA are being delivered in strict Red → Green → Refactor slices. This
+> README is updated as slices land.
 
 ---
 
@@ -34,7 +34,7 @@ if it already exists, and never duplicates or resets an existing password.
 
 | Field | Default value |
 |---|---|
-| Email | `admin@eventide.test` |
+| Email | `admin@eventide.dev` |
 | Password | `AdminPass123!` |
 | Role | `admin` |
 
@@ -100,7 +100,7 @@ Useful environment variables:
 | `JWT_SECRET` | Local development fallback |
 | `JWT_EXPIRE_MINUTES` | `60` |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` |
-| `ADMIN_EMAIL` | `admin@eventide.test` |
+| `ADMIN_EMAIL` | `admin@eventide.dev` |
 | `ADMIN_PASSWORD` | `AdminPass123!` |
 | `ADMIN_NAME` | `Eventide Admin` |
 
@@ -158,8 +158,10 @@ npm test -- --run
 | Slice | Suite | Result |
 |---|---|---|
 | Slice 1 — setup, DB, health, admin seed | `pytest` — 11 tests | **11 passed** |
+| Slice 2 — registration, login, JWT, RBAC | `pytest` — 34 tests total | **34 passed** |
 
-The complete backend and frontend test report will be added here when all slices are green.
+Backend statement coverage at the end of Slice 2: **96%**. The complete backend and frontend test
+report will be added here when all slices are green.
 
 ---
 

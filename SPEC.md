@@ -190,7 +190,7 @@ Environment variables (read once in `app/config.py`; tests override via fixtures
 | `JWT_EXPIRE_MINUTES` | `60` | Access-token lifetime |
 | `JWT_ALGORITHM` | `HS256` | Fixed algorithm for this app |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed SPA origins |
-| `ADMIN_EMAIL` | `admin@eventide.test` | Seed admin email |
+| `ADMIN_EMAIL` | `admin@eventide.dev` | Seed admin email |
 | `ADMIN_PASSWORD` | `AdminPass123!` (dev/demo only) | Seed admin password |
 | `ADMIN_NAME` | `Eventide Admin` | Seed admin display name |
 
@@ -1044,7 +1044,7 @@ npm run build
 
 Demo credentials (local only):
 
-- Admin: `admin@eventide.test` / `AdminPass123!` (seeded).
+- Admin: `admin@eventide.dev` / `AdminPass123!` (seeded).
 - User: register through the UI.
 
 README will include exact commands, API examples, the test report, screenshots, project structure,

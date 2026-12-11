@@ -1,6 +1,7 @@
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
 PyJWT>=2.9,<3.0
+email-validator>=2.0,<3.0
 
 # Test tooling (kept in one requirements file for a self-contained kata setup)
 pytest>=8.0,<10.0

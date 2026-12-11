@@ -6,11 +6,10 @@ Runs automatically on application startup and can also be invoked manually with
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from .auth import hash_password
 from .config import Settings
 from .database import init_db, transaction
+from .utils import utc_now_iso
 
 
 def seed_default_admin(settings: Settings) -> None:
@@ -19,7 +18,7 @@ def seed_default_admin(settings: Settings) -> None:
     if not email or not settings.admin_password:
         return
 
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now = utc_now_iso()
 
     with transaction(settings.database_path) as connection:
         existing = connection.execute(

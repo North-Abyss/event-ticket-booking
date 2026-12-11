@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from .config import Settings
 from .database import check_connection, init_db
+from .routers.auth import router as auth_router
 from .seed import seed_default_admin
 
 logger = logging.getLogger("eventide")
@@ -60,6 +61,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 content={"status": "error", "database": "unavailable"},
             )
         return {"status": "ok", "database": "connected"}
+
+    app.include_router(auth_router)
 
     return app
 

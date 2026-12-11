@@ -218,7 +218,7 @@ def test_me_rejects_expired_tokens(client, settings: Settings) -> None:
 
 def test_me_rejects_tokens_signed_with_another_secret(client, settings: Settings) -> None:
     body = register_user(client)
-    other_settings = replace(settings, jwt_secret="a-different-secret")
+    other_settings = replace(settings, jwt_secret="a-different-secret-that-is-long-enough")
     forged = create_access_token(
         user_id=body["user"]["id"],
         role="user",
