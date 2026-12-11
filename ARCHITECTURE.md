@@ -134,6 +134,7 @@ See [`DECISIONS.md`](./DECISIONS.md) for the tradeoffs and the concurrency test 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | `GET` | `/api/health` | Public | Service and database health |
+| `GET` | `/health` | Public | Probe-friendly alias for `/api/health` |
 | `POST` | `/api/auth/register` | Public | Create a regular user and return a token |
 | `POST` | `/api/auth/login` | Public | Authenticate and return a token |
 | `GET` | `/api/auth/me` | Authenticated | Current database-backed profile |

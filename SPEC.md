@@ -443,14 +443,16 @@ Message style examples:
 
 ### 8.3 Health
 
-#### `GET /api/health` — public
+#### `GET /api/health` (alias: `GET /health`) — public
 
 Runs `SELECT 1` against the file DB.
 
 - `200`: `{ "status": "ok", "database": "connected" }`
 - `503`: `{ "status": "error", "database": "unavailable" }` if the DB cannot be reached.
 
-This proves the service is using a real, reachable persistent DB rather than an in-memory one.
+The `/health` alias exists for deployment probes that expect the conventional top-level path. It is
+excluded from the OpenAPI schema. This proves the service is using a real, reachable persistent DB
+rather than an in-memory one.
 
 ### 8.4 Auth endpoints
 
@@ -620,6 +622,7 @@ reason.
 | Method | Endpoint | Auth | Role |
 |---|---|---|---|
 | GET | `/api/health` | No | — |
+| GET | `/health` | No | — |
 | POST | `/api/auth/register` | No | — |
 | POST | `/api/auth/login` | No | — |
 | GET | `/api/auth/me` | Yes | user/admin |

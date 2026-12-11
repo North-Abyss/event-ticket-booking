@@ -52,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     @app.get("/api/health", tags=["health"])
+    @app.get("/health", include_in_schema=False)
     def health(request: Request):
         """Verify the service and its real file-backed SQLite database are reachable."""
         try:

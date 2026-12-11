@@ -114,7 +114,8 @@ Useful environment variables:
 | `ADMIN_PASSWORD` | `AdminPass123!` |
 | `ADMIN_NAME` | `Eventide Admin` |
 
-API documentation is available at `http://localhost:8000/docs`.
+API documentation is available at `http://localhost:8000/docs`. Health checks are available at
+`GET /api/health` and at the probe-friendly alias `GET /health`.
 
 ### Frontend
 
