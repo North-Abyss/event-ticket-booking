@@ -4,10 +4,10 @@
 
 An event discovery and ticket-booking SPA built for the Incubyte TDD Kata.
 
-> **Status:** Slice 2 complete — FastAPI app, file-backed SQLite schema, health check, startup
-> admin seed, registration, login, JWT auth, and user/admin guards are covered by tests. Events,
-> bookings, and the React SPA are being delivered in strict Red → Green → Refactor slices. This
-> README is updated as slices land.
+> **Status:** Slice 3 complete — FastAPI app, file-backed SQLite schema, health check, startup
+> admin seed, JWT auth/RBAC, event CRUD, and search/filtering are covered by tests. Bookings and
+> the React SPA are being delivered in strict Red → Green → Refactor slices. This README is updated
+> as slices land.
 
 ---
 
@@ -159,8 +159,9 @@ npm test -- --run
 |---|---|---|
 | Slice 1 — setup, DB, health, admin seed | `pytest` — 11 tests | **11 passed** |
 | Slice 2 — registration, login, JWT, RBAC | `pytest` — 34 tests total | **34 passed** |
+| Slice 3 — event CRUD + search/filter | `pytest` — 75 tests total | **75 passed** |
 
-Backend statement coverage at the end of Slice 2: **96%**. The complete backend and frontend test
+Backend statement coverage at the end of Slice 3: **96%**. The complete backend and frontend test
 report will be added here when all slices are green.
 
 ---
