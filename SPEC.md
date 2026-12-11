@@ -1,6 +1,6 @@
 # SPEC — Incubyte TDD Kata: Full-Stack Event Ticket Booking System
 
-> Status: **Draft for approval**. No application code is written until this document is approved.
+> Status: **Implemented and verified**. This document is the authoritative contract for the final tree.
 >
 > Project name: **Eventide** — an event discovery and ticket-booking SPA.
 
@@ -992,11 +992,11 @@ links to the unrelated GitHub user `ai` (Andrey Sitnik) and falsely credits him.
 - `prompts/` contains raw, unedited chat exports (or complete copies when export is unavailable),
   one per AI session. Credentials, personal info, and local absolute paths may be redacted; content
   must not be summarized or rewritten.
-- README's **My AI Usage** section will document the tool (OpenCode), how it was used for each
+- README's **My AI Usage** section documents the tool (OpenCode), how it was used for each
   phase (spec, tests-first implementation, frontend, debugging), what was verified manually, and a
   reflection on benefits/limitations.
 
-Planned slice commits (exact commands supplied after each green gate):
+Delivered commit sequence:
 
 1. `docs: add project specification`
 2. `test:`/`feat:`/`refactor:` commits for Slice 1 (setup + DB + health)
@@ -1033,7 +1033,9 @@ Planned slice commits (exact commands supplied after each green gate):
 
 ---
 
-## 15. Setup and runbook (planned)
+## 15. Setup and runbook
+
+The canonical, copy-paste runbook lives in [`README.md`](./README.md#setup). The short version:
 
 Backend:
 
@@ -1042,7 +1044,6 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m app.seed
 uvicorn app.main:app --reload --port 8000
 pytest
 ```
@@ -1057,49 +1058,53 @@ npm test -- --run
 npm run build
 ```
 
+Or run both together with the project helper:
+
+```bash
+./run.sh --dev
+./run.sh --test
+```
+
 Demo credentials (local only):
 
-- Admin: `admin@eventide.dev` / `AdminPass123!` (seeded).
+- Admin: `admin@eventide.dev` / `AdminPass123!` (seeded on startup).
 - User: register through the UI.
-
-README will include exact commands, API examples, the test report, screenshots, project structure,
-design decisions, and the mandatory **My AI Usage** section.
 
 ---
 
 ## 16. Deliverables checklist
 
-- [ ] `SPEC.md` approved and committed.
-- [ ] Backend implemented test-first in five gated slices.
-- [ ] File-backed SQLite DB created and used by tests.
-- [ ] JWT auth + user/admin RBAC with server-side guards.
-- [ ] Unique case-insensitive event codes.
-- [ ] Upcoming events + full search/filter.
-- [ ] Atomic booking, add-seats, owner-only cancel, seat restoration.
-- [ ] Concurrency tests for booking and cancellation.
-- [ ] React SPA with all required pages, responsive Tailwind design.
-- [ ] Vitest suite passing.
-- [ ] Raw AI chat exports in `prompts/`.
-- [ ] Final screenshots in `docs/screenshots/`.
-- [ ] README with setup, test report, screenshots, **My AI Usage**.
-- [ ] All commits carry the mandatory AI co-author trailer.
-- [ ] Fresh git history, no reused assessment code.
+- [x] `SPEC.md` approved and committed.
+- [x] Backend implemented test-first in five gated slices.
+- [x] File-backed SQLite DB created and used by tests.
+- [x] JWT auth + user/admin RBAC with server-side guards.
+- [x] Unique case-insensitive event codes.
+- [x] Upcoming events + full search/filter.
+- [x] Atomic booking, add-seats, owner-only cancel, seat restoration.
+- [x] Concurrency tests for booking and cancellation.
+- [x] React SPA with all required pages, responsive Tailwind design.
+- [x] Vitest suite passing.
+- [x] Raw AI chat exports in `prompts/`.
+- [x] Final screenshots in `docs/screenshots/`.
+- [x] README with setup, test report, screenshots, **My AI Usage**.
+- [x] All commits carry the mandatory AI co-author trailer.
+- [x] Fresh git history, no reused assessment code.
 
 ---
 
-## 17. Approval requested
+## 17. Final decisions
 
-Please confirm or request changes to these decisions before implementation:
+The implementation follows these decisions, all covered by tests:
 
 1. **Protected event reads:** all `/api/events*` endpoints require login (per the brief's "Events
-   (Protected)" heading); `/api/health` and auth routes stay public.
+   (Protected)" heading); health and auth routes stay public.
 2. **Search defaults to upcoming**, with admin-only `include_past=true` / `upcoming=false`.
-3. **Admin provisioning via `python -m app.seed`**, public registration always creates `user`.
+3. **Admin provisioning via idempotent startup seeding** (`ADMIN_EMAIL` / `ADMIN_PASSWORD`), public
+   registration always creates `user`.
 4. **USD + two-decimal prices stored as integer cents.**
 5. **Event deletion is blocked when bookings exist** (`409`) to preserve history.
 6. **No admin override for cancellation**; only the booking owner can cancel.
-7. **Added `GET /api/auth/me`** for clean SPA session restore.
-8. **Slice gates:** after each slice I will stop, report Red/Green/Refactor results, and provide the
-   exact git commit command with the two-blank-line AI trailer.
-
-Once approved, I will start **Slice 1 only**: failing tests for health/DB/file persistence first.
+7. **`GET /api/auth/me`** backs clean SPA session restore.
+8. **Health checks** are exposed at `GET /api/health` and the probe-friendly `GET /health` alias.
+9. **Slice gates:** each slice followed Red → Green → Refactor, with the `test:` commit allowed to
+   fail and every other commit gated by `./run.sh --test`.

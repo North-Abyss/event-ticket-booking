@@ -187,6 +187,7 @@ npm test -- --run
 | Slice 3 — event CRUD + search/filter | `pytest` — 75 tests total | **75 passed** |
 | Slice 4 — atomic booking + add-seats | `pytest` — 101 tests total | **101 passed** |
 | Slice 5 — my bookings + cancellation | `pytest` — 114 tests total | **114 passed** |
+| Health alias hardening | `pytest` — `/health` regression | **1 passed** |
 | Slice 6 — React/Vite/Tailwind SPA | `vitest` — 42 tests | **42 passed** |
 
 Final verification on the finished tree:
@@ -333,7 +334,7 @@ Captured from the running app with seeded demo data. The SPA was checked at 412 
   authorization checks, and validation rules.
 - Checked the running app at 412 px, 820 px, and 1920 px, including login/register, the seeded demo
   admin, event search/filter, booking, my-bookings cancellation, and admin create/edit/delete/
-  add-seats. The screenshots below are from that pass.
+  add-seats. The screenshots in this README are from that pass.
 - Checked the environment story end to end: Vite's `/api` proxy in development, `VITE_API_URL` for a
   deployed build, and `CORS_ORIGINS` on the backend.
 - Confirmed the seeded admin credentials and the production build command work from a clean shell.

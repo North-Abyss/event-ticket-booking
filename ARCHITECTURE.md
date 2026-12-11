@@ -172,6 +172,7 @@ Each slice followed a RED → GREEN → REFACTOR loop, with commits made through
 | 4 | Failing booking/add-seats/concurrency tests | Atomic booking, conditional update, add-seats | 101 passed |
 | 5 | Failing my-bookings/cancellation tests | Owner-only list and exactly-once cancellation | 114 passed |
 | 6 | Failing frontend auth/booking/admin tests | React SPA, API client, route guards, responsive UI | 42 passed |
+| Hardening | Failing top-level `/health` probe test | `GET /health` alias, excluded from OpenAPI | 115 passed |
 
 The `test:` commit was intentionally allowed to fail (`--red`); every other commit ran the full
 suite first and aborted on failure.
