@@ -118,15 +118,37 @@ npm run dev
 
 ---
 
+## Development helpers
+
+```bash
+./run.sh --test   # backend pytest + frontend Vitest (when the frontend exists)
+./run.sh --dev    # FastAPI on :8000 + Vite on :5173
+```
+
+Commit through the helper to enforce the test gate and AI co-author trailer:
+
+```bash
+scripts/ai-commit.sh "test: add failing auth tests" --red
+scripts/ai-commit.sh "feat: implement auth endpoints" "JWT registration, login, and role guards."
+```
+
+`--red` is only for an intentional failing TDD RED commit; all other commits run
+`./run.sh --test` first and abort if anything is red.
+
+---
+
 ## Testing
 
 ```bash
-# Backend
+# Everything
+./run.sh --test
+
+# Backend only
 cd backend
 source .venv/bin/activate
 pytest
 
-# Frontend
+# Frontend only
 cd frontend
 npm test -- --run
 ```
