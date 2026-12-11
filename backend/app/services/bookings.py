@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from ..database import transaction
+from ..database import connect, transaction
 from ..money import from_cents
 from ..schemas import BookingOut, EventOut
 from ..utils import utc_now_iso
@@ -145,3 +145,79 @@ def add_seats(database_path, *, event_id: int, seats: int) -> EventOut:
             raise EventNotFoundError("Event not found")
 
     return row_to_event(updated)
+
+
+class BookingNotFoundError(BookingServiceError):
+    pass
+
+
+class BookingAlreadyCancelledError(BookingServiceError):
+    pass
+
+
+def list_user_bookings(database_path, *, user_id: int) -> list[BookingOut]:
+    """Return the caller's confirmed and cancelled bookings, newest first."""
+    connection = connect(database_path)
+    try:
+        rows = connection.execute(
+            f"""
+            SELECT {BOOKING_COLUMNS}
+              FROM bookings
+             WHERE user_id = ?
+             ORDER BY booked_at DESC, id DESC
+            """,
+            (user_id,),
+        ).fetchall()
+        return [booking_to_out(connection, row) for row in rows]
+    finally:
+        connection.close()
+
+
+def cancel_booking(database_path, *, user_id: int, booking_id: int) -> BookingOut:
+    """Cancel an owner's confirmed booking and restore its seats exactly once."""
+    now = utc_now_iso()
+
+    with transaction(database_path) as connection:
+        booking_row = connection.execute(
+            BOOKING_BY_ID_SQL,
+            (booking_id,),
+        ).fetchone()
+        if booking_row is None or booking_row["user_id"] != user_id:
+            # Hide other users' booking IDs instead of revealing their existence.
+            raise BookingNotFoundError("Booking not found")
+        if booking_row["status"] == "cancelled":
+            raise BookingAlreadyCancelledError("Booking is already cancelled")
+
+        event_row = connection.execute(
+            EVENT_BY_ID_SQL, (booking_row["event_id"],)
+        ).fetchone()
+        if event_row is None:  # pragma: no cover - foreign key guarantees this
+            raise BookingNotFoundError("Booking not found")
+        if event_row["starts_at"] <= now:
+            raise EventAlreadyStartedError("This event has already started")
+
+        cursor = connection.execute(
+            """
+            UPDATE bookings
+               SET status = 'cancelled', cancelled_at = ?
+             WHERE id = ? AND status = 'confirmed'
+            """,
+            (now, booking_id),
+        )
+        if cursor.rowcount != 1:  # pragma: no cover - transaction lock guard
+            raise BookingAlreadyCancelledError("Booking is already cancelled")
+
+        connection.execute(
+            """
+            UPDATE events
+               SET seats_available = seats_available + ?,
+                   updated_at = ?
+             WHERE id = ?
+            """,
+            (booking_row["tickets"], now, booking_row["event_id"]),
+        )
+
+        updated = connection.execute(BOOKING_BY_ID_SQL, (booking_id,)).fetchone()
+        if updated is None:  # pragma: no cover - update just succeeded
+            raise BookingNotFoundError("Booking not found")
+        return booking_to_out(connection, updated)

@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from .config import Settings
 from .database import check_connection, init_db
 from .routers.auth import router as auth_router
+from .routers.bookings import router as bookings_router
 from .routers.events import router as events_router
 from .seed import seed_default_admin
 
@@ -65,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(events_router)
+    app.include_router(bookings_router)
 
     return app
 
