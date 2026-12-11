@@ -21,7 +21,9 @@ create, update, and delete events, and increase available seat inventory.
 - **Process:** strict TDD, small reviewable slices, AI co-authorship disclosed on every commit
 
 The full architecture, schema, endpoint contracts, edge cases, and tradeoffs live in
-[`SPEC.md`](./SPEC.md).
+[`SPEC.md`](./SPEC.md). For the machine, toolchain, architecture diagram, and build workflow, see
+[`ARCHITECTURE.md`](./ARCHITECTURE.md). For the condensed interview cheat-sheet — why each major
+choice was made and what was deliberately left out — see [`DECISIONS.md`](./DECISIONS.md).
 
 ---
 
@@ -65,6 +67,8 @@ always assigns the `user` role and can never self-assign admin.
 ```text
 event-ticket-booking/
 ├── SPEC.md
+├── ARCHITECTURE.md          # Workstation, toolchain, architecture, build workflow
+├── DECISIONS.md             # Tradeoffs and interview cheat-sheet
 ├── README.md
 ├── .gitignore
 ├── prompts/                 # Raw, unedited AI chat exports
@@ -91,6 +95,13 @@ uvicorn app.main:app --reload --port 8000
 The SQLite file is created automatically at `backend/data/app.db` on startup. Override it with
 `DATABASE_PATH` if needed. The default admin documented above is seeded during startup.
 
+Copy [`backend/.env.example`](./backend/.env.example) to `backend/.env` only if you need to
+override the defaults, then load it explicitly:
+
+```bash
+uvicorn app.main:app --reload --port 8000 --env-file .env
+```
+
 Useful environment variables:
 
 | Variable | Default |
@@ -113,6 +124,16 @@ npm install
 npm run dev          # http://localhost:5173, proxies /api to :8000
 npm run build        # production bundle
 npm test -- --run    # Vitest + Testing Library
+```
+
+Copy [`frontend/.env.example`](./frontend/.env.example) to `.env` only when you need to override the
+API origin. In development, leave `VITE_API_URL` empty so Vite proxies `/api` to
+`http://127.0.0.1:8000`. For a deployed build, set it to the backend **origin** (no trailing slash,
+no `/api` suffix) and add the SPA origin to the backend's `CORS_ORIGINS`:
+
+```bash
+VITE_API_URL=https://eventide-api.example.com npm run build
+CORS_ORIGINS=https://eventide.example.com uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 The SPA persists the JWT in `localStorage`, restores the session through `GET /api/auth/me`, and
@@ -167,8 +188,71 @@ npm test -- --run
 | Slice 5 — my bookings + cancellation | `pytest` — 114 tests total | **114 passed** |
 | Slice 6 — React/Vite/Tailwind SPA | `vitest` — 42 tests | **42 passed** |
 
-Backend statement coverage at the end of Slice 5: **96%** (`pytest --cov=app`). The frontend
-production build (`npm run build`) also passes. Run `./run.sh --test` to execute both suites.
+Final verification on the finished tree:
+
+```bash
+cd backend && .venv/bin/pytest --cov=app --cov-report=term-missing
+cd frontend && npm test -- --run && npm run build
+```
+
+**Backend — 114 passed, 96% statement coverage**
+
+```text
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+app/__init__.py                0      0   100%
+app/auth.py                   31      0   100%
+app/config.py                 21      0   100%
+app/database.py               38      0   100%
+app/main.py                   39      0   100%
+app/models.py                  5      0   100%
+app/money.py                   9      1    89%   15
+app/routers/__init__.py        0      0   100%
+app/routers/auth.py           30      0   100%
+app/routers/bookings.py       22      1    95%   25
+app/routers/events.py         66      2    97%   45, 55
+app/schemas.py               139      3    98%   35, 44, 135
+app/security.py               40      3    92%   51, 57-58
+app/seed.py                   26      7    73%   19, 47-51, 55
+app/services/__init__.py       0      0   100%
+app/services/bookings.py      71      0   100%
+app/services/events.py        72      7    90%   51-58, 121, 168
+app/services/search.py        45      0   100%
+app/services/users.py         33      0   100%
+app/utils.py                  10      1    90%   15
+--------------------------------------------------------
+TOTAL                        697     25    96%
+================== 114 passed, 1 warning in 102.38s (0:01:42) ==================
+```
+
+**Frontend — 42 passed**
+
+```text
+ Test Files  10 passed (10)
+      Tests  42 passed (42)
+   Start at  09:43:25
+   Duration  22.76s (transform 1.57s, setup 18.16s, collect 8.32s, tests 10.13s, environment 74.04s, prepare 12.78s)
+```
+
+**Production build**
+
+```text
+> eventide-frontend@0.1.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 1600 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.60 kB │ gzip:  0.37 kB
+dist/assets/index-_E61SxmK.css   24.22 kB │ gzip:  5.16 kB
+dist/assets/index-CwROksy5.js   220.16 kB │ gzip: 66.80 kB
+✓ built in 7.58s
+```
+
+The Vitest run also prints React Router future-flag and `act(...)` warnings; they are warnings, not
+failures. `./run.sh --test` runs both suites and exits non-zero on any failure.
 
 ---
 
@@ -203,25 +287,84 @@ Captured from the running app with seeded demo data. The SPA was verified at 375
 
 ### Tools used
 
-- **OpenCode** (AI coding agent) — used throughout the assessment.
+- **Zed** as the editor and terminal front end.
+- **OpenCode** as the AI coding agent. The session started on
+  `opencode/deepseek-v4.1-flash-free` and was switched to `opencode/big-pickle`; the raw export
+  records the initial model and the switch.
+- **Gemini High** for prompt drafting and design review.
+- **pytest + httpx** for the backend TDD loop, **Vitest + React Testing Library** for the frontend,
+  and **Vite** for the production build.
+- `pdftotext` to read the assessment PDF. The two pasted screenshot images were not readable by the
+  model, so the PDF text was used as the source of truth instead of guessing at image content.
 
 ### How AI was used
 
-- Extracted and organized the requirements from the assessment PDF.
-- Produced the first draft of `SPEC.md`: architecture, schema, API contracts, edge cases, test
-  strategy, atomic inventory design, and tradeoffs.
-- Helped write failing tests first, then the smallest implementation that passes, for each backend
-  and frontend slice.
-- Assisted with debugging, refactoring, and documentation review.
+- **Requirements and design:** extracted the assessment requirements with `pdftotext`, then drafted
+  `SPEC.md`: architecture, SQLite schema, API contracts, edge-case matrix, concurrency design,
+  frontend plan, and tradeoffs.
+- **Strict TDD:** for each slice, wrote a failing test commit first (`test:`), then the smallest
+  implementation that made it pass (`feat:`), then a cleanup commit where it was worthwhile
+  (`refactor:`). This covered JWT auth/RBAC, event CRUD/search, atomic booking, add-seats,
+  my-bookings/cancellation, and the React SPA.
+- **Concurrency work:** designed the `BEGIN IMMEDIATE` transaction and conditional inventory
+  update, then added threaded tests for the last-seat race and double-cancel race.
+- **Frontend:** scaffolded the Vite/Tailwind app, built the fetch wrapper and auth context, and
+  implemented the event dashboard, booking modal, my-bookings cancellation, admin CRUD/add-seats,
+  and responsive layout.
+- **Debugging and review:** used AI to diagnose failing tests, review the OpenAPI/response shapes,
+  and find small refactors. The final auth cleanup moved cryptography into `security.py` and account
+  rules into `services/users.py` so the routers stay thin.
+- **Documentation:** drafted the README test report, setup/runbook, screenshot references, this AI
+  usage section, `DECISIONS.md`, and `ARCHITECTURE.md`.
 
-All AI-assisted commits include the required co-author trailer. Raw, unedited session exports are
-stored in [`prompts/`](./prompts/) as required by the assessment. AI output is reviewed, tested,
-and adjusted manually; the design decisions and verification remain my responsibility.
+### What I verified myself
+
+- Reviewed the full backend and frontend test output and the production build from this exact tree;
+  the exact commands and results are embedded in the test report above.
+- Reviewed every AI-generated diff before committing, especially the transaction boundaries,
+  authorization checks, and validation rules.
+- Checked the running app at 375 px, 768 px, and 1280 px, including login/register, the seeded demo
+  admin, event search/filter, booking, my-bookings cancellation, and admin create/edit/delete/
+  add-seats. The screenshots below are from that pass.
+- Checked the environment story end to end: Vite's `/api` proxy in development, `VITE_API_URL` for a
+  deployed build, and `CORS_ORIGINS` on the backend.
+- Confirmed the seeded admin credentials and the production build command work from a clean shell.
+
+### Where AI needed correction
+
+- **Co-author attribution:** the first trailer used `AI@users.noreply.github.com`. GitHub resolves
+  that address to the unrelated user `ai` (Andrey Sitnik), so every commit falsely credited a real
+  person. I changed the trailer to `noreply@opencode.ai`, documented why in `SPEC.md`, rewrote the
+  commit messages (file trees unchanged), and force-pushed the corrected history. This was a useful
+  reminder that a plausible-looking identifier can have a real-world side effect.
+- **Scope control:** AI sometimes proposed broad refactors or extra abstractions. I kept the changes
+  small and test-driven rather than accepting every suggestion.
+- **Warnings, not silence:** the test runs still print React Router future-flag and `act(...)`
+  warnings. I left them visible and documented them instead of hiding them.
+- **Unreadable images:** the pasted screenshots could not be read by the model. I used the PDF text
+  and the running app instead of inventing requirements from the images.
+- **Verification:** several early test failures were caused by response-shape or transaction-order
+  assumptions. The failing tests caught them before the code was committed.
 
 ### Reflection
 
-_(To be completed at the end of the assessment: what worked well, where AI needed correction, and
-how the tool affected speed and code quality.)_
+AI was most useful as a fast pair: it produced a coherent first draft of the schema, tests, and
+frontend structure, and it handled repetitive wiring quickly. The TDD constraint was the main reason
+the result stayed honest — each step had a failing test, so a plausible but wrong implementation was
+caught immediately.
+
+The main limitation is that AI is confidently fluent even when it is wrong. It can over-engineer,
+miss a real-world side effect (as with the co-author email), or write a test that asserts the
+implementation rather than the requirement. I had to read the diffs, run the app, and make the final
+calls on scope, security, and tradeoffs. The design decisions and verification remain my
+responsibility.
+
+All AI-assisted commits include the co-author trailer. Raw, unedited session exports are stored in
+[`prompts/`](./prompts/) as required by the assessment, in both JSONL
+([raw record](./prompts/2026-12-10-incubyte-event-booking-spec.jsonl)) and readable Markdown
+([transcript](./prompts/2026-12-10-incubyte-event-booking-spec.md)). Credentials, personal
+information, and local absolute paths may be redacted there, but the conversation content is not
+summarized.
 
 ---
 

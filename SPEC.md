@@ -76,12 +76,13 @@ Layered backend:
 
 - **Routers** (`app/routers/`): HTTP concerns, auth dependencies, status codes, request/response
   schemas. No business logic.
-- **Services** (`app/services/`): booking, cancellation, add-seats, search, and their transaction
-  boundaries. Reusable by tests without HTTP when useful.
+- **Services** (`app/services/`): users, events, search, booking, cancellation, add-seats, and their
+  transaction boundaries. Reusable by tests without HTTP when useful.
 - **Models/database** (`app/models.py`, `app/database.py`): schema DDL, row mapping, per-request
   connection, transaction helper, SQLite pragmas.
-- **Auth** (`app/auth.py`): password hashing, JWT creation/decoding, `get_current_user` and
-  `require_admin` dependencies.
+- **Security** (`app/security.py`): password hashing and JWT creation/decoding primitives.
+- **Auth** (`app/auth.py`): Bearer-token verification, database-backed user reload,
+  `get_current_user`, and `require_admin`.
 - **Schemas** (`app/schemas.py`): Pydantic request/response models and field validation.
 
 Design principles used:
@@ -100,13 +101,18 @@ Design principles used:
 ```text
 event-ticket-booking/
 ├── SPEC.md
+├── ARCHITECTURE.md                  # Workstation, toolchain, architecture, build workflow
+├── DECISIONS.md                     # Tradeoffs and interview cheat-sheet
 ├── README.md
+├── run.sh                           # --test / --dev helper
 ├── .gitignore
+├── scripts/ai-commit.sh             # Test-gated commit helper with AI trailer
 ├── prompts/                         # Raw, unedited AI chat exports
 ├── docs/screenshots/                # Final UI screenshots
 ├── backend/
 │   ├── requirements.txt
 │   ├── pytest.ini
+│   ├── .env.example
 │   ├── app/
 │   │   ├── __init__.py
 │   │   ├── main.py                  # FastAPI factory, lifespan, CORS, routers
@@ -114,8 +120,11 @@ event-ticket-booking/
 │   │   ├── database.py              # Connection factory + atomic transaction helper
 │   │   ├── models.py                # DDL, init_db, row helpers
 │   │   ├── schemas.py               # Pydantic request/response models
-│   │   ├── auth.py                  # PBKDF2 hashing, JWT, role dependencies
-│   │   ├── seed.py                  # `python -m app.seed` admin/demo-data creator
+│   │   ├── security.py              # PBKDF2 hashing + JWT primitives
+│   │   ├── auth.py                  # Bearer dependency + role guard
+│   │   ├── seed.py                  # `python -m app.seed` admin seed
+│   │   ├── money.py                 # Integer-cent conversion
+│   │   ├── utils.py                 # UTC timestamp helpers
 │   │   ├── routers/
 │   │   │   ├── __init__.py
 │   │   │   ├── auth.py
@@ -123,9 +132,10 @@ event-ticket-booking/
 │   │   │   └── bookings.py
 │   │   └── services/
 │   │       ├── __init__.py
-│   │       ├── events.py            # CRUD + search
-│   │       ├── bookings.py          # book + cancel
-│   │       └── seats.py             # add seats
+│   │       ├── users.py             # Register + credentials
+│   │       ├── events.py            # CRUD
+│   │       ├── search.py            # Search/filter
+│   │       └── bookings.py          # Book, cancel, add seats
 │   └── tests/
 │       ├── conftest.py
 │       ├── test_health.py
@@ -138,40 +148,36 @@ event-ticket-booking/
 │       └── test_atomicity.py
 └── frontend/
     ├── package.json
-    ├── vite.config.js               # Includes Vitest config
+    ├── vite.config.js               # Dev proxy + Vitest config
     ├── tailwind.config.js
     ├── postcss.config.js
     ├── index.html
-    ├── src/
-    │   ├── main.jsx
-    │   ├── App.jsx
-    │   ├── index.css
-    │   ├── api/client.js
-    │   ├── context/AuthContext.jsx
-    │   ├── pages/Login.jsx
-    │   ├── pages/Register.jsx
-    │   ├── pages/EventsDashboard.jsx
-    │   ├── pages/MyBookings.jsx
-    │   ├── pages/AdminPanel.jsx
-    │   ├── components/Navbar.jsx
-    │   ├── components/EventCard.jsx
-    │   ├── components/BookModal.jsx
-    │   ├── components/SearchFilters.jsx
-    │   ├── components/ProtectedRoute.jsx
-    │   ├── components/AdminEventForm.jsx
-    │   ├── components/AddSeatsModal.jsx
-    │   ├── components/StatusBadge.jsx
-    │   ├── components/Toast.jsx
-    │   └── __tests__/
-    │       ├── setup.js
-    │       ├── Login.test.jsx
-    │       ├── Register.test.jsx
-    │       ├── EventCard.test.jsx
-    │       ├── BookModal.test.jsx
-    │       ├── MyBookings.test.jsx
-    │       ├── SearchFilters.test.jsx
-    │       └── AdminPanel.test.jsx
-    └── .env.example
+    ├── .env.example
+    └── src/
+        ├── main.jsx
+        ├── App.jsx
+        ├── index.css
+        ├── api/client.js
+        ├── context/AuthContext.jsx
+        ├── lib/format.js
+        ├── pages/
+        │   ├── Login.jsx
+        │   ├── Register.jsx
+        │   ├── EventsDashboard.jsx
+        │   ├── MyBookings.jsx
+        │   └── AdminPanel.jsx
+        ├── components/
+        │   ├── AppShell.jsx
+        │   ├── AdminRoute.jsx
+        │   ├── ProtectedRoute.jsx
+        │   ├── EventCard.jsx
+        │   ├── BookModal.jsx
+        │   ├── SearchFilters.jsx
+        │   ├── Modal.jsx
+        │   └── LoadingScreen.jsx
+        └── test/setup.js
+
+Tests are colocated with the frontend source (`*.test.jsx`, `client.test.js`).
 ```
 
 `backend/data/` and the SQLite file are git-ignored. `frontend/node_modules/`, `dist/`, coverage
@@ -188,14 +194,16 @@ Environment variables (read once in `app/config.py`; tests override via fixtures
 | `DATABASE_PATH` | `backend/data/app.db` (resolved from backend cwd) | File-based SQLite DB |
 | `JWT_SECRET` | Dev-only fallback secret | HS256 signing key; README warns to change |
 | `JWT_EXPIRE_MINUTES` | `60` | Access-token lifetime |
-| `JWT_ALGORITHM` | `HS256` | Fixed algorithm for this app |
-| `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed SPA origins |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed SPA origins |
 | `ADMIN_EMAIL` | `admin@eventide.dev` | Seed admin email |
 | `ADMIN_PASSWORD` | `AdminPass123!` (dev/demo only) | Seed admin password |
 | `ADMIN_NAME` | `Eventide Admin` | Seed admin display name |
 
-Vite reads `VITE_API_URL` (default `/api`). In development, Vite proxies `/api` to
-`http://localhost:8000`; direct CORS is also configured.
+`JWT_ALGORITHM` is deliberately fixed to `HS256` in `app/config.py` rather than read from the
+environment, so a misconfiguration cannot downgrade token verification.
+
+Vite reads `VITE_API_URL` (empty by default). In development, Vite proxies `/api` to
+`http://127.0.0.1:8000`; direct CORS is also configured.
 
 Security notes:
 
