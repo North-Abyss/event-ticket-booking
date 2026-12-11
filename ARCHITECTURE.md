@@ -188,10 +188,10 @@ suite first and aborted on failure.
 
 ### Phase 3 — verification
 
-- Backend: **114 passed, 96% statement coverage** (`pytest --cov=app --cov-report=term-missing`).
+- Backend: **115 passed, 96% statement coverage** (`pytest --cov=app --cov-report=term-missing`).
 - Frontend: **42 passed** across 10 Vitest files.
 - Production build: `vite build` succeeds.
-- Responsive UI checked at 375 px, 768 px, and 1280 px; screenshots are in
+- Responsive UI checked at 412 px, 820 px, and 1920 px; screenshots are in
   [`docs/screenshots/`](./docs/screenshots/).
 
 The exact command output is embedded in the [README test report](./README.md#test-report).

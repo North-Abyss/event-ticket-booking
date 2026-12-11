@@ -169,7 +169,7 @@ allow-list entry.
 ## 11. Testing strategy
 
 - Backend: pytest + httpx `TestClient`, a temporary file-backed SQLite database per test, and
-  focused concurrency tests. Final result: **114 passed, 96% statement coverage**.
+  focused concurrency tests. Final result: **115 passed, 96% statement coverage**.
 - Frontend: Vitest + React Testing Library. Final result: **42 passed**.
 - Production build: `npm run build` passes.
 - Process: strict RED test commit → GREEN feature commit → refactor commit, with the test-gated

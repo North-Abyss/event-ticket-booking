@@ -196,7 +196,7 @@ cd backend && .venv/bin/pytest --cov=app --cov-report=term-missing
 cd frontend && npm test -- --run && npm run build
 ```
 
-**Backend — 114 passed, 96% statement coverage**
+**Backend — 115 passed, 96% statement coverage**
 
 ```text
 Name                       Stmts   Miss  Cover   Missing
@@ -205,7 +205,7 @@ app/__init__.py                0      0   100%
 app/auth.py                   31      0   100%
 app/config.py                 21      0   100%
 app/database.py               38      0   100%
-app/main.py                   39      0   100%
+app/main.py                   40      0   100%
 app/models.py                  5      0   100%
 app/money.py                   9      1    89%   15
 app/routers/__init__.py        0      0   100%
@@ -222,9 +222,12 @@ app/services/search.py        45      0   100%
 app/services/users.py         33      0   100%
 app/utils.py                  10      1    90%   15
 --------------------------------------------------------
-TOTAL                        697     25    96%
-================== 114 passed, 1 warning in 102.38s (0:01:42) ==================
+TOTAL                        698     25    96%
+================== 115 passed, 1 warning in 118.51s (0:01:58) ==================
 ```
+
+The 115th backend test is `test_health_alias_returns_ok`; it covers the top-level `/health` probe
+path in addition to the original `/api/health` contract.
 
 **Frontend — 42 passed**
 
@@ -259,8 +262,8 @@ failures. `./run.sh --test` runs both suites and exits non-zero on any failure.
 
 ## Screenshots
 
-Captured from the running app with seeded demo data. The SPA was verified at 375 px (phone),
-768 px (tablet), and 1280 px (desktop).
+Captured from the running app with seeded demo data. The SPA was checked at 412 px (phone),
+820 px (tablet), and 1920 px (desktop).
 
 ### Attendee experience
 
@@ -268,13 +271,17 @@ Captured from the running app with seeded demo data. The SPA was verified at 375
 |---|---|
 | ![Login screen](./docs/screenshots/01-login.png) | ![Events dashboard](./docs/screenshots/02-events-dashboard.png) |
 
-| Booking modal (mobile) | My bookings |
+| Booking modal (phone) | My bookings |
 |---|---|
 | ![Booking modal on a phone](./docs/screenshots/03-booking-modal-mobile.png) | ![My bookings and cancellation](./docs/screenshots/06-my-bookings.png) |
 
 | Events (phone) | Events (tablet) |
 |---|---|
 | ![Events on a phone](./docs/screenshots/04-events-mobile.png) | ![Events on a tablet](./docs/screenshots/08-events-tablet.png) |
+
+| My bookings (phone) | Events cards (keyboard focus) |
+|---|---|
+| ![My bookings on a phone](./docs/screenshots/09-my-bookings-mobile.png) | ![Events cards with keyboard focus](./docs/screenshots/10-events-focus.png) |
 
 ### Admin workspace
 
@@ -324,7 +331,7 @@ Captured from the running app with seeded demo data. The SPA was verified at 375
   the exact commands and results are embedded in the test report above.
 - Reviewed every AI-generated diff before committing, especially the transaction boundaries,
   authorization checks, and validation rules.
-- Checked the running app at 375 px, 768 px, and 1280 px, including login/register, the seeded demo
+- Checked the running app at 412 px, 820 px, and 1920 px, including login/register, the seeded demo
   admin, event search/filter, booking, my-bookings cancellation, and admin create/edit/delete/
   add-seats. The screenshots below are from that pass.
 - Checked the environment story end to end: Vite's `/api` proxy in development, `VITE_API_URL` for a
