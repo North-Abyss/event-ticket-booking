@@ -18,7 +18,7 @@ const event = {
 };
 
 async function setTickets(user, value) {
-  const input = screen.getByLabelText(/tickets/i);
+  const input = screen.getByLabelText("Tickets");
   await user.clear(input);
   if (value !== "") {
     await user.type(input, String(value));

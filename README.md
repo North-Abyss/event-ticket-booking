@@ -4,10 +4,9 @@
 
 An event discovery and ticket-booking SPA built for the Incubyte TDD Kata.
 
-> **Status:** Slice 5 complete — the backend is feature-complete: SQLite foundation, JWT auth/RBAC,
-> event CRUD/search, atomic bookings, add-seats, my-bookings, and owner-only cancellation are all
-> covered by tests. The React SPA is being delivered in strict Red → Green → Refactor slices. This
-> README is updated as slices land.
+> **Status:** Feature-complete. The FastAPI + SQLite backend and the React/Vite/Tailwind SPA are
+> both covered by tests: JWT auth/RBAC, event CRUD/search, atomic booking, add-seats, my-bookings,
+> owner-only cancellation, responsive attendee pages, and the admin workspace.
 
 ---
 
@@ -108,13 +107,17 @@ API documentation is available at `http://localhost:8000/docs`.
 
 ### Frontend
 
-Frontend setup will be finalized after the backend slices:
-
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev          # http://localhost:5173, proxies /api to :8000
+npm run build        # production bundle
+npm test -- --run    # Vitest + Testing Library
 ```
+
+The SPA persists the JWT in `localStorage`, restores the session through `GET /api/auth/me`, and
+clears it automatically on any `401`. The login screen includes a **Use demo admin** button that
+fills the seeded credentials above so reviewers can reach the admin workspace in one click.
 
 ---
 
@@ -162,9 +165,10 @@ npm test -- --run
 | Slice 3 — event CRUD + search/filter | `pytest` — 75 tests total | **75 passed** |
 | Slice 4 — atomic booking + add-seats | `pytest` — 101 tests total | **101 passed** |
 | Slice 5 — my bookings + cancellation | `pytest` — 114 tests total | **114 passed** |
+| Slice 6 — React/Vite/Tailwind SPA | `vitest` — 42 tests | **42 passed** |
 
-Backend statement coverage at the end of Slice 5: **96%**. The complete backend and frontend test
-report will be added here when all slices are green.
+Backend statement coverage at the end of Slice 5: **96%** (`pytest --cov=app`). The frontend
+production build (`npm run build`) also passes. Run `./run.sh --test` to execute both suites.
 
 ---
 
@@ -185,9 +189,9 @@ Final screenshots will be stored in [`docs/screenshots/`](./docs/screenshots/) a
 - Extracted and organized the requirements from the assessment PDF.
 - Produced the first draft of `SPEC.md`: architecture, schema, API contracts, edge cases, test
   strategy, atomic inventory design, and tradeoffs.
-- Will be used to help write failing tests first, then the smallest implementation that passes,
-  for each backend and frontend slice.
-- Will assist with debugging, refactoring, and documentation review.
+- Helped write failing tests first, then the smallest implementation that passes, for each backend
+  and frontend slice.
+- Assisted with debugging, refactoring, and documentation review.
 
 All AI-assisted commits include the required co-author trailer. Raw, unedited session exports are
 stored in [`prompts/`](./prompts/) as required by the assessment. AI output is reviewed, tested,

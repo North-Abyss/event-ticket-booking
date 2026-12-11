@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "./AuthContext";
 
 vi.mock("../api/client", () => ({
   TOKEN_STORAGE_KEY: "eventide_token",
+  UNAUTHORIZED_EVENT: "eventide:unauthorized",
   api: {
     get: vi.fn(),
     post: vi.fn(),

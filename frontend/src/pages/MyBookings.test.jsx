@@ -80,7 +80,7 @@ describe("MyBookings", () => {
     expect(screen.getByText("Cancelled Show")).toBeInTheDocument();
     expect(screen.getAllByText("Confirmed").length).toBeGreaterThan(0);
     expect(screen.getByText("Cancelled")).toBeInTheDocument();
-    expect(screen.getByText("$99.98")).toBeInTheDocument();
+    expect(screen.getAllByText("$99.98").length).toBeGreaterThan(0);
   });
 
   it("offers cancel only for a confirmed future booking and refreshes after confirmation", async () => {

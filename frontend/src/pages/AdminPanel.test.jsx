@@ -55,11 +55,13 @@ async function fillEventForm(user, overrides = {}) {
   };
   for (const [label, value] of Object.entries(values)) {
     const field = screen.getByLabelText(label);
-    await user.clear(field);
     if (label === "Category") {
       await user.selectOptions(field, value);
     } else {
-      await user.type(field, value);
+      await user.clear(field);
+      if (value) {
+        await user.type(field, value);
+      }
     }
   }
 }

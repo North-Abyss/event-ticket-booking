@@ -1,0 +1,134 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-h-screen bg-midnight-950 font-body text-slate-100 antialiased;
+    background-image:
+      radial-gradient(circle at 15% -10%, rgba(255, 154, 60, 0.18), transparent 34rem),
+      radial-gradient(circle at 95% 0%, rgba(245, 95, 85, 0.14), transparent 30rem);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    @apply bg-ember-500/40 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ember-400 ring-offset-2 ring-offset-midnight-950;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-3xl border border-white/10 bg-white/[0.045] shadow-2xl shadow-black/30 backdrop-blur;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-ember-400 to-coral-400 text-midnight-950 shadow-glow hover:brightness-110;
+  }
+
+  .btn-secondary {
+    @apply btn border border-white/15 bg-white/5 text-slate-100 hover:bg-white/10;
+  }
+
+  .btn-ghost {
+    @apply btn text-slate-300 hover:bg-white/5 hover:text-white;
+  }
+
+  .btn-danger {
+    @apply btn border border-coral-500/40 bg-coral-500/10 text-coral-400 hover:bg-coral-500/20;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-midnight-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-ember-400/60 focus:outline-none focus:ring-2 focus:ring-ember-400/25;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.28em] text-ember-400;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide;
+  }
+}
+
+/* Ticket-stub notches used on cards and booking rows. */
+.ticket-notch {
+  position: relative;
+}
+
+.ticket-notch::before,
+.ticket-notch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #080b14;
+  transform: translateY(-50%);
+}
+
+.ticket-notch::before {
+  left: -0.7rem;
+}
+
+.ticket-notch::after {
+  right: -0.7rem;
+}
+
+@media (min-width: 640px) {
+  .ticket-notch::before,
+  .ticket-notch::after {
+    display: block;
+  }
+}
+
+.stagger-in > * {
+  animation: rise-in 420ms ease both;
+}
+
+.stagger-in > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.stagger-in > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.stagger-in > *:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-in > * {
+    animation: none;
+  }
+}
