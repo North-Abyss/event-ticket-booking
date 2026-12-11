@@ -22,7 +22,8 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-ember-400 ring-offset-2 ring-offset-midnight-950;
+    outline: 2px solid theme("colors.ember.400");
+    outline-offset: 2px;
   }
 }
 
