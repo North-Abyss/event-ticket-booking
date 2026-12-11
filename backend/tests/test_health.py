@@ -18,6 +18,13 @@ def test_health_returns_ok_and_uses_a_real_file_database(client, settings: Setti
     assert settings.database_path.stat().st_size > 0
 
 
+def test_health_alias_returns_ok(client) -> None:
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "connected"}
+
+
 def test_startup_creates_the_full_schema(client, settings: Settings) -> None:
     connection = sqlite3.connect(settings.database_path)
     try:
