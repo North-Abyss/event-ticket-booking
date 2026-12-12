@@ -79,8 +79,8 @@ trap 'rm -f "$message_file"' EXIT
     if [[ -n "$body" ]]; then
         printf '\n%s\n' "$body"
     fi
-    # Do not use AI@users.noreply.github.com: GitHub resolves it to the
-    # unrelated user "ai" (Andrey Sitnik) and falsely credits him. A non-GitHub
+    # Never use a users.noreply.github.com address here: GitHub resolves those
+    # to real accounts and can falsely credit an unrelated person. A non-GitHub
     # address keeps the disclosure as plain text without linking a real person.
     printf '\n\nCo-authored-by: OpenCode <noreply@opencode.ai>\n'
 } >"$message_file"

@@ -986,8 +986,9 @@ Co-authored-by: OpenCode <noreply@opencode.ai>
 ```
 
 Use a non-GitHub address for the co-author trailer. GitHub's `users.noreply.github.com`
-addresses are resolved to real accounts; `AI@users.noreply.github.com`, for example,
-links to the unrelated GitHub user `ai` (Andrey Sitnik) and falsely credits him.
+addresses are resolved to real accounts; the AI placeholder used in the first commits
+pointed to an unrelated real user and falsely credited him. A `noreply@opencode.ai`
+address keeps the disclosure as plain text without linking a real account.
 
 - `prompts/` contains raw, unedited chat exports (or complete copies when export is unavailable),
   one per AI session. Credentials, personal info, and local absolute paths may be redacted; content

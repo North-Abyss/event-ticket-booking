@@ -351,11 +351,11 @@ Captured from the running app with seeded demo data. The SPA was checked at 412 
 
 ### Where AI needed correction
 
-- **Co-author attribution:** the first trailer used `AI@users.noreply.github.com`. GitHub resolves
-  that address to the unrelated user `ai` (Andrey Sitnik), so every commit falsely credited a real
-  person. I changed the trailer to `noreply@opencode.ai`, documented why in `SPEC.md`, rewrote the
-  commit messages (file trees unchanged), and force-pushed the corrected history. This was a useful
-  reminder that a plausible-looking identifier can have a real-world side effect.
+- **Co-author attribution:** the first trailer used a GitHub-resolved noreply address that pointed
+  to an unrelated real account, so early commits falsely credited a real person. I changed the
+  trailer to `noreply@opencode.ai`, documented why in `SPEC.md`, rewrote the commit messages (file
+  trees unchanged), and force-pushed the corrected history. This was a useful reminder that a
+  plausible-looking identifier can have a real-world side effect.
 - **Scope control:** AI sometimes proposed broad refactors or extra abstractions. I kept the changes
   small and test-driven rather than accepting every suggestion.
 - **Warnings, not silence:** the frontend dependency refresh removed the previous React Router and
