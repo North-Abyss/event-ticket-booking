@@ -1,5 +1,7 @@
 # Eventide — Event Ticket Booking System
 
+[![TDD CI](https://github.com/North-Abyss/event-ticket-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/North-Abyss/event-ticket-booking/actions/workflows/ci.yml)
+
 **Author:** Yuvanesh KS ([@North-Abyss](https://github.com/North-Abyss))
 
 An event discovery and ticket-booking SPA built for the Incubyte TDD Kata.
@@ -163,6 +165,10 @@ scripts/ai-commit.sh "feat: implement auth endpoints" "JWT registration, login, 
 ---
 
 ## Testing
+
+The **TDD CI** workflow (`.github/workflows/ci.yml`) runs the same gates on every push and pull
+request: `pytest` for the backend and `npm test -- --run` for the frontend, followed by a FastAPI
+import check and `npm run build`. The badge above goes red if any test or build step fails.
 
 ```bash
 # Everything
